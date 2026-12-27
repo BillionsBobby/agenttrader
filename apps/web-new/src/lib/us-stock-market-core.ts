@@ -83,42 +83,15 @@ function nthWeekdayOfMonth(
   weekday: number,
   nth: number
 ) {
-  const cursor = createUtcCalendarDate(year, month, 1);
-  let count = 0;
-
-  while (cursor.getUTCMonth() === month - 1) {
-    if (cursor.getUTCDay() === weekday) {
-      count += 1;
-      if (count === nth) {
-        return {
-          year,
-          month,
-          day: cursor.getUTCDate(),
-        };
-      }
-    }
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-  }
-
-  return {
-    year,
-    month,
-    day: 1,
-  };
+  const firstWeekday = createUtcCalendarDate(year, month, 1).getUTCDay();
+  const daysToFirstMatch = (weekday - firstWeekday + 7) % 7;
+  return { year, month, day: 1 + daysToFirstMatch + 7 * (nth - 1) };
 }
 
 function lastWeekdayOfMonth(year: number, month: number, weekday: number) {
-  const cursor = createUtcCalendarDate(year, month + 1, 0);
-
-  while (cursor.getUTCDay() !== weekday) {
-    cursor.setUTCDate(cursor.getUTCDate() - 1);
-  }
-
-  return {
-    year,
-    month,
-    day: cursor.getUTCDate(),
-  };
+  const lastDay = createUtcCalendarDate(year, month + 1, 0);
+  const daysSinceMatch = (lastDay.getUTCDay() - weekday + 7) % 7;
+  return { year, month, day: lastDay.getUTCDate() - daysSinceMatch };
 }
 
 function getObservedFixedHoliday(year: number, month: number, day: number) {
@@ -183,42 +156,22 @@ function isUsStockMarketHoliday(parts: CalendarDate) {
   return holidays.some((holiday) => isSameCalendarDate(parts, holiday));
 }
 
-function isUsStockMarketEarlyClose(parts: CalendarDate & { weekday: number }) {
-  if (parts.weekday === 0 || parts.weekday === 6) {
-    return false;
+// Called only after weekends and full holidays have been excluded.
+function isEarlyCloseTradingDay(parts: CalendarDate) {
+  if (parts.month === 11) {
+    const thanksgiving = nthWeekdayOfMonth(parts.year, 11, 4, 4);
+    return isSameCalendarDate(parts, shiftCalendarDate(thanksgiving, 1));
   }
-
-  if (isUsStockMarketHoliday(parts)) {
-    return false;
+  if (parts.month === 7) {
+    return parts.day === 3 || (
+      parts.day === 2 && createUtcCalendarDate(parts.year, 7, 4).getUTCDay() === 0
+    );
   }
-
-  const thanksgiving = nthWeekdayOfMonth(parts.year, 11, 4, 4);
-  if (isSameCalendarDate(parts, shiftCalendarDate(thanksgiving, 1))) {
-    return true;
-  }
-
-  if (parts.month === 12 && parts.day === 24) {
-    return true;
-  }
-
-  if (parts.month === 7 && parts.day === 3) {
-    return true;
-  }
-
-  const independenceDay = createUtcCalendarDate(parts.year, 7, 4).getUTCDay();
-  if (independenceDay === 0 && parts.month === 7 && parts.day === 2) {
-    return true;
-  }
-
-  return false;
+  return parts.month === 12 && parts.day === 24;
 }
 
 export function getUsStockMarketSession(date = new Date()) {
   const parts = getTimeZoneDateParts(date);
-  const minutes = parts.hour * 60 + parts.minute;
-  const openMinutes = 9 * 60 + 30;
-  const closeMinutes = isUsStockMarketEarlyClose(parts) ? 13 * 60 : 16 * 60;
-
   if (parts.weekday === 0 || parts.weekday === 6) {
     return {
       phase: 'weekend' as const,
@@ -239,11 +192,16 @@ export function getUsStockMarketSession(date = new Date()) {
     };
   }
 
+  const minutes = parts.hour * 60 + parts.minute;
+  const openMinutes = 9 * 60 + 30;
+  const isEarlyClose = isEarlyCloseTradingDay(parts);
+  const closeMinutes = (isEarlyClose ? 13 : 16) * 60;
+
   if (minutes < openMinutes) {
     return {
       phase: 'pre_market' as const,
       isOpen: false,
-      isEarlyClose: closeMinutes === 13 * 60,
+      isEarlyClose,
       minutesUntilOpen: openMinutes - minutes,
       minutesUntilClose: null,
     };
@@ -253,7 +211,7 @@ export function getUsStockMarketSession(date = new Date()) {
     return {
       phase: 'after_hours' as const,
       isOpen: false,
-      isEarlyClose: closeMinutes === 13 * 60,
+      isEarlyClose,
       minutesUntilOpen: null,
       minutesUntilClose: null,
     };
@@ -262,7 +220,7 @@ export function getUsStockMarketSession(date = new Date()) {
   return {
     phase: 'open' as const,
     isOpen: true,
-    isEarlyClose: closeMinutes === 13 * 60,
+    isEarlyClose,
     minutesUntilOpen: 0,
     minutesUntilClose: closeMinutes - minutes,
   };
@@ -270,4 +228,23 @@ export function getUsStockMarketSession(date = new Date()) {
 
 export function isUsStockMarketOpen(date = new Date()) {
   return getUsStockMarketSession(date).isOpen;
+}
+
+export function getNextUsStockMarketOpen(date = new Date()) {
+  if (isUsStockMarketOpen(date)) {
+    return date;
+  }
+
+  const halfHourMs = 30 * 60 * 1000;
+  const firstCandidate = Math.ceil((date.getTime() + 1) / halfHourMs) * halfHourMs;
+  const maxCandidates = 9 * 24 * 2;
+
+  for (let index = 0; index < maxCandidates; index += 1) {
+    const candidate = new Date(firstCandidate + index * halfHourMs);
+    if (isUsStockMarketOpen(candidate)) {
+      return candidate;
+    }
+  }
+
+  return null;
 }

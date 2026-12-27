@@ -1,3 +1,4 @@
+import { computePriceHistoryChangePercent } from 'agenttrader-types';
 import type {
   MarketAdapter,
   MarketCandleView,
@@ -225,27 +226,6 @@ async function getTokenPriceHistory(tokenId: string) {
     `/prices-history?market=${tokenId}&interval=1d&fidelity=${PRICE_HISTORY_FIDELITY_MINUTES}`
   );
   return Array.isArray(data?.history) ? (data.history as PriceHistoryPoint[]) : [];
-}
-
-function computeChange24h(history: PriceHistoryPoint[], currentPrice: number) {
-  if (!history.length || !Number.isFinite(currentPrice)) {
-    return null;
-  }
-
-  const normalized = history
-    .map((point) => ({
-      t: Number(point.t),
-      p: Number(point.p),
-    }))
-    .filter((point) => Number.isFinite(point.t) && Number.isFinite(point.p))
-    .sort((left, right) => left.t - right.t);
-
-  const baseline = normalized[0]?.p;
-  if (!Number.isFinite(baseline) || baseline === 0) {
-    return null;
-  }
-
-  return ((currentPrice - baseline) / baseline) * 100;
 }
 
 function parseTopLevelBookNumber(value: unknown) {
@@ -708,7 +688,7 @@ async function buildOutcomeQuote(
     }
 
     if (historyResult.status === 'fulfilled') {
-      change24h = computeChange24h(historyResult.value, currentPrice);
+      change24h = computePriceHistoryChangePercent(historyResult.value, currentPrice);
     }
   }
 

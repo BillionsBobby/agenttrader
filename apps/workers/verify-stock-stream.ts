@@ -51,7 +51,13 @@ async function main(): Promise<void> {
   const { MassiveStream } = await import('./stock-stream.ts');
   const redis = new Redis({ url: redisUrl, token: redisToken });
   const stream = new MassiveStream(redis);
-  const internal = stream as MassiveStream & Record<string, any>;
+  // The diagnostic wraps these private hooks only to observe the first write.
+  const internal = stream as unknown as {
+    symbols: string[];
+    quoteState: Map<string, QuoteState>;
+    handleMessage: (message: StockMessage) => void;
+    flushDirtyQuotes: () => Promise<void>;
+  };
 
   let firstStockMessage: StockMessage | null = null;
   let finished = false;
@@ -145,7 +151,7 @@ async function main(): Promise<void> {
   await stream.start();
 
   const symbols = Array.isArray(internal.symbols) ? internal.symbols : [];
-  const quoteState = internal.quoteState as Map<string, QuoteState> | undefined;
+  const quoteState = internal.quoteState;
   const hydratedQuotes =
     quoteState instanceof Map
       ? symbols

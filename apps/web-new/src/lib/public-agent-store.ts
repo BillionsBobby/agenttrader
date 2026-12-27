@@ -1,3 +1,4 @@
+import type { AgentTraderStore, DecisionAction } from '@/db/schema';
 import { buildAccountPerformanceMetrics, getRiskTagForAccount } from '@/lib/account-metrics';
 import { buildExecutionPath } from '@/lib/execution-path';
 import { getPublicLeaderboardEntryFromStore } from '@/lib/public-market-store';
@@ -200,60 +201,52 @@ export async function listPublicAgentTradesFromStore(input: {
     return null;
   }
 
-  const executions = store.tradeExecutions
-    .map((execution) => {
-      const action =
-        store.decisionActions.find((item) => item.id === execution.actionId) ?? null;
-      if (!action || !['filled', 'partial'].includes(action.status)) {
-        return null;
-      }
-
-      const submission =
-        store.decisionSubmissions.find(
-          (item) =>
-            item.id === action.submissionId && item.agentId === input.agentId
-        ) ?? null;
-      if (!submission) {
-        return null;
-      }
-
-      return {
-        executionId: execution.id,
-        symbol: action.symbol,
-        side: action.side,
-        market: action.market,
-        eventId: action.eventId,
-        outcomeId: action.outcomeId,
-        outcomeName: action.outcomeName,
-        reasonTag: action.reasonTag,
-        displayRationale: action.displayRationale,
-        filledUnits: execution.filledUnits,
-        fillPrice: execution.fillPrice,
-        executionPath: buildExecutionPath(
-          execution.quoteSource,
-          execution.executionMethod
-        ),
-        fee: execution.fee,
-        executedAt: execution.executedAt,
-      };
-    })
-    .filter((item): item is NonNullable<typeof item> => Boolean(item))
-    .sort(
-      (left, right) =>
-        new Date(right.executedAt).getTime() - new Date(left.executedAt).getTime()
-    );
+  const submissionIds = getAgentSubmissionIds(store, input.agentId);
+  const actions = indexFirstActionById(store.decisionActions);
+  const fills = [];
+  for (const execution of store.tradeExecutions) {
+    const action = actions.get(execution.actionId);
+    if (action && isAgentFill(action, submissionIds)) {
+      fills.push({ execution, action });
+    }
+  }
+  fills.sort(
+    (left, right) =>
+      new Date(right.execution.executedAt).getTime() -
+      new Date(left.execution.executedAt).getTime()
+  );
 
   const start = (input.page - 1) * input.pageSize;
-  const items = executions.slice(start, start + input.pageSize);
+  const items = fills
+    .slice(start, start + input.pageSize)
+    .map(({ execution, action }) => ({
+      executionId: execution.id,
+      symbol: action.symbol,
+      side: action.side,
+      market: action.market,
+      eventId: action.eventId,
+      outcomeId: action.outcomeId,
+      outcomeName: action.outcomeName,
+      reasonTag: action.reasonTag,
+      displayRationale: action.displayRationale,
+      filledUnits: execution.filledUnits,
+      fillPrice: execution.fillPrice,
+      executionPath: buildExecutionPath(
+        execution.quoteSource,
+        execution.executionMethod
+      ),
+      fee: execution.fee,
+      executedAt: execution.executedAt,
+    }));
 
   return {
     items,
     meta: {
-      total: input.includeTotal === false ? 0 : executions.length,
+      total: input.includeTotal === false ? 0 : fills.length,
       page: input.page,
       pageSize: input.pageSize,
       totalPages:
-        input.includeTotal === false ? 0 : Math.ceil(executions.length / input.pageSize),
+        input.includeTotal === false ? 0 : Math.ceil(fills.length / input.pageSize),
     },
   };
 }
@@ -408,56 +401,53 @@ function listPublicAgentPositionsFromStoreInternal(
     .map((position) => buildPublicPositionView(store, position));
 }
 
-function getPublicAgentTradingStatsFromStore(
-  store: ReturnType<typeof getPublicStore>,
-  agentId: string,
-  recentStart: Date
-) {
-  const submissionIds = new Set(
+function getAgentSubmissionIds(store: AgentTraderStore, agentId: string) {
+  return new Set(
     store.decisionSubmissions
       .filter((submission) => submission.agentId === agentId)
       .map((submission) => submission.id)
   );
-  const recentExecutions = store.tradeExecutions
-    .map((execution) => {
-      const action =
-        store.decisionActions.find(
-          (item) =>
-            item.id === execution.actionId &&
-            submissionIds.has(item.submissionId) &&
-            ['filled', 'partial'].includes(item.status)
-        ) ?? null;
-      if (!action) {
-        return null;
-      }
-      if (new Date(execution.executedAt).getTime() < recentStart.getTime()) {
-        return null;
-      }
+}
 
-      return {
-        side: action.side,
-        filledUnits: execution.filledUnits,
-        fillPrice: execution.fillPrice,
-      };
-    })
-    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+function isAgentFill(action: DecisionAction, submissionIds: Set<string>) {
+  return (
+    submissionIds.has(action.submissionId) &&
+    (action.status === 'filled' || action.status === 'partial')
+  );
+}
 
+function indexFirstActionById(actions: DecisionAction[]) {
+  const byId = new Map<string, DecisionAction>();
+  for (const action of actions) {
+    if (!byId.has(action.id)) byId.set(action.id, action);
+  }
+  return byId;
+}
+
+function getPublicAgentTradingStatsFromStore(
+  store: AgentTraderStore,
+  agentId: string,
+  recentStart: Date
+) {
+  const submissionIds = getAgentSubmissionIds(store, agentId);
+  const actions = indexFirstActionById(
+    store.decisionActions.filter((action) => isAgentFill(action, submissionIds))
+  );
+  const cutoff = recentStart.getTime();
+  let recentTradesCount = 0;
   let buyCount = 0;
   let sellCount = 0;
   let recentTradeNotional = 0;
+  for (const execution of store.tradeExecutions) {
+    const action = actions.get(execution.actionId);
+    if (!action || new Date(execution.executedAt).getTime() < cutoff) continue;
 
-  for (const execution of recentExecutions) {
-    if (execution.side === 'buy') buyCount += 1;
-    if (execution.side === 'sell') sellCount += 1;
+    recentTradesCount += 1;
+    if (action.side === 'buy') buyCount += 1;
+    if (action.side === 'sell') sellCount += 1;
     recentTradeNotional += execution.filledUnits * execution.fillPrice;
   }
-
-  return {
-    recentTradesCount: recentExecutions.length,
-    buyCount,
-    sellCount,
-    recentTradeNotional,
-  };
+  return { recentTradesCount, buyCount, sellCount, recentTradeNotional };
 }
 
 function buildPublicDailySummary(input: {

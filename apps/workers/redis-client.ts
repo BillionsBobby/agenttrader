@@ -39,13 +39,13 @@ class UpstashAdapter implements RedisClient {
     return this.client.get<T>(key);
   }
   async set(key: string, value: string, opts?: { ex?: number }): Promise<unknown> {
-    return this.client.set(key, value, opts);
+    return this.client.set(key, value, opts?.ex == null ? undefined : { ex: opts.ex });
   }
   pipeline(): RedisPipeline {
     const p = this.client.pipeline();
     return {
       set(key: string, value: string, opts?: { ex?: number }) {
-        p.set(key, value, opts);
+        p.set(key, value, opts?.ex == null ? undefined : { ex: opts.ex });
       },
       get<T = string>(key: string) {
         p.get<T>(key);

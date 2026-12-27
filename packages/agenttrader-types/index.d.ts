@@ -450,3 +450,9 @@ export declare function normalizeQuoteKeyPart(value: string): string;
 export declare function quoteKey(input: QuoteLookup): string;
 export declare function quoteSymbolListKey(marketType: MarketType): string;
 export declare function recentQuoteSymbolListKey(marketType: MarketType): string;
+
+export type PriceHistoryPoint = { t: number; p: number | string };
+export declare function computePriceHistoryChangePercent(
+  history: readonly PriceHistoryPoint[] | undefined,
+  currentPrice: number
+): number | null;

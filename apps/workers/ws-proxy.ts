@@ -2,7 +2,9 @@ import { Agent as HttpsAgent } from 'node:https';
 import { connect as netConnect, Socket } from 'node:net';
 import { connect as tlsConnect, type ConnectionOptions as TlsConnectionOptions } from 'node:tls';
 
-type AgentCallback = (err: Error | null, socket?: Socket) => void;
+type AgentCallback = (err: Error | null, socket: Socket) => void;
+type TunnelOptions = Parameters<HttpsAgent['createConnection']>[0] &
+  Pick<TlsConnectionOptions, 'servername' | 'rejectUnauthorized'>;
 
 function readProxyEnv(name: string): string | undefined {
   return process.env[name] || process.env[name.toLowerCase()] || undefined;
@@ -40,12 +42,16 @@ function createProxyTunnelError(message: string): Error {
   return new Error(`[ws-proxy] ${message}`);
 }
 
-class HttpConnectTunnelAgent extends HttpsAgent {
-  constructor(private readonly proxyUrl: URL) {
+export class HttpConnectTunnelAgent extends HttpsAgent {
+  private readonly proxyUrl: URL;
+
+  constructor(proxyUrl: URL) {
     super({ keepAlive: true });
+    this.proxyUrl = proxyUrl;
   }
 
-  override createConnection(options: any, callback: AgentCallback): Socket {
+  override createConnection(options: TunnelOptions, callback?: AgentCallback): undefined {
+    if (!callback) throw createProxyTunnelError('A callback is required for the async tunnel');
     const proxyPort = Number(
       this.proxyUrl.port || (this.proxyUrl.protocol === 'https:' ? '443' : '80')
     );
@@ -53,8 +59,8 @@ class HttpConnectTunnelAgent extends HttpsAgent {
     const targetPort = Number(options.port || 443);
 
     if (!targetHost) {
-      callback(createProxyTunnelError('Missing websocket target host'));
-      return new Socket();
+      callback(createProxyTunnelError('Missing websocket target host'), new Socket());
+      return;
     }
 
     const proxySocket =
@@ -72,7 +78,7 @@ class HttpConnectTunnelAgent extends HttpsAgent {
     let settled = false;
     let responseBuffer = Buffer.alloc(0);
 
-    const finish = (err: Error | null, socket?: Socket) => {
+    const finish = (err: Error | null, socket: Socket) => {
       if (settled) return;
       settled = true;
       callback(err, socket);
@@ -84,7 +90,7 @@ class HttpConnectTunnelAgent extends HttpsAgent {
           ? new Error(`[ws-proxy] ${message}: ${cause.message}`)
           : createProxyTunnelError(message);
       proxySocket.destroy();
-      finish(error);
+      finish(error, proxySocket);
     };
 
     proxySocket.once('error', (err) => {
@@ -144,7 +150,9 @@ class HttpConnectTunnelAgent extends HttpsAgent {
       });
     });
 
-    return proxySocket;
+    // Node accepts a returned socket immediately. Hand it off only through the
+    // callback above, after CONNECT and the destination TLS handshake finish.
+    return undefined;
   }
 }
 

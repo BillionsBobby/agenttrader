@@ -7,7 +7,7 @@
   "scripts": {
     "start": "tsx index.ts",
     "dev": "tsx watch index.ts",
-    "test": "node --experimental-strip-types quote-contract.test.ts",
+    "test": "node --experimental-strip-types quote-contract.test.ts && node --experimental-strip-types ws-proxy.test.ts",
     "verify:stock": "node --experimental-strip-types verify-stock-stream.ts"
   },
   "dependencies": {

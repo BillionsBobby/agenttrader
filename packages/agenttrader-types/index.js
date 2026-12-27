@@ -95,3 +95,24 @@ export function quoteSymbolListKey(marketType) {
 export function recentQuoteSymbolListKey(marketType) {
   return `${RECENT_SYMBOL_LIST_PREFIX}${marketType}`
 }
+
+// Both quote producers measure change from the first valid price in time order.
+export function computePriceHistoryChangePercent(history, currentPrice) {
+  if (!Array.isArray(history) || !Number.isFinite(currentPrice))
+    return null
+
+  let earliestTimestamp = Infinity
+  let baseline = null
+  history.forEach((point) => {
+    const timestamp = Number(point.t)
+    const price = Number(point.p)
+    if (Number.isFinite(timestamp) && Number.isFinite(price) && timestamp < earliestTimestamp) {
+      earliestTimestamp = timestamp
+      baseline = price
+    }
+  })
+
+  if (baseline === null || baseline === 0)
+    return null
+  return ((currentPrice - baseline) / baseline) * 100
+}

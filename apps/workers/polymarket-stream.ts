@@ -12,6 +12,7 @@
 import type { RedisClient } from './redis-client';
 
 import {
+  computePriceHistoryChangePercent,
   quoteKey,
   quoteSymbolListKey,
   WORKER_QUOTE_TTL_SECONDS,
@@ -41,14 +42,8 @@ function chunkArray<T>(items: T[], size: number) {
   return chunks;
 }
 
-async function fetchBatchPriceHistories(tokenIds: string[]) {
+async function fetchBatchPriceHistories(chunks: string[][]) {
   const historyMap = new Map<string, PriceHistoryPoint[]>();
-  const uniqueTokenIds = [...new Set(tokenIds.filter(Boolean))];
-  if (!uniqueTokenIds.length) {
-    return historyMap;
-  }
-
-  const chunks = chunkArray(uniqueTokenIds, MAX_BATCH_HISTORY_MARKETS);
   for (const chunk of chunks) {
     const response = await fetch(`${CLOB_URL}/batch-prices-history`, {
       method: 'POST',
@@ -98,14 +93,8 @@ async function fetchTopOfBook(tokenId: string) {
   return parseTopOfBook(await response.json());
 }
 
-async function fetchBatchTopOfBooks(tokenIds: string[]) {
+async function fetchBatchTopOfBooks(chunks: string[][]) {
   const bookMap = new Map<string, TopOfBook>();
-  const uniqueTokenIds = [...new Set(tokenIds.filter(Boolean))];
-  if (!uniqueTokenIds.length) {
-    return bookMap;
-  }
-
-  const chunks = chunkArray(uniqueTokenIds, MAX_BATCH_HISTORY_MARKETS);
   for (const chunk of chunks) {
     const results = await Promise.allSettled(
       chunk.map(async (tokenId) => [tokenId, await fetchTopOfBook(tokenId)] as const)
@@ -122,34 +111,6 @@ async function fetchBatchTopOfBooks(tokenIds: string[]) {
   }
 
   return bookMap;
-}
-
-function computeChange24h(
-  history: PriceHistoryPoint[] | undefined,
-  currentPrice: number
-): number | null {
-  if (!Array.isArray(history) || !history.length || !Number.isFinite(currentPrice)) {
-    return null;
-  }
-
-  const normalized = history
-    .map((point) => ({
-      t: Number(point.t),
-      p: Number(point.p),
-    }))
-    .filter((point) => Number.isFinite(point.t) && Number.isFinite(point.p))
-    .sort((left, right) => left.t - right.t);
-
-  if (!normalized.length) {
-    return null;
-  }
-
-  const baseline = normalized[0]?.p;
-  if (!Number.isFinite(baseline) || baseline === 0) {
-    return null;
-  }
-
-  return ((currentPrice - baseline) / baseline) * 100;
 }
 
 export class PolymarketPoller {
@@ -195,11 +156,12 @@ export class PolymarketPoller {
       }
 
       const markets = await res.json();
-      const allTokenIds = markets.flatMap((market: any) =>
+      const allTokenIds: string[] = markets.flatMap((market: any) =>
         this.parseClobTokenIds(market.clobTokenIds)
       );
-      const priceHistoryMap = await fetchBatchPriceHistories(allTokenIds);
-      const topOfBookMap = await fetchBatchTopOfBooks(allTokenIds);
+      const batches = chunkArray([...new Set(allTokenIds.filter(Boolean))], MAX_BATCH_HISTORY_MARKETS);
+      const priceHistoryMap = await fetchBatchPriceHistories(batches);
+      const topOfBookMap = await fetchBatchTopOfBooks(batches);
       const symbols: string[] = [];
       const pipeline = this.redis.pipeline();
       const quoteTimestamp = new Date().toISOString();
@@ -218,7 +180,7 @@ export class PolymarketPoller {
           symbol: slug,
           lastPrice: yesPrice,
           volume24h,
-          change24h: computeChange24h(priceHistoryMap.get(tokenIds[0]), yesPrice),
+          change24h: computePriceHistoryChangePercent(priceHistoryMap.get(tokenIds[0]), yesPrice),
           timestamp: quoteTimestamp,
           book: tokenIds[0] ? (topOfBookMap.get(tokenIds[0]) ?? null) : null,
         });
@@ -249,7 +211,7 @@ export class PolymarketPoller {
                 symbol: slug,
                 lastPrice: outcomePrice,
                 volume24h,
-                change24h: computeChange24h(priceHistoryMap.get(tokenId), outcomePrice),
+                change24h: computePriceHistoryChangePercent(priceHistoryMap.get(tokenId), outcomePrice),
                 timestamp: quoteTimestamp,
                 book: topOfBookMap.get(tokenId) ?? null,
                 outcomeId: tokenId,

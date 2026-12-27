@@ -132,7 +132,7 @@ const {
 } = await import(
   new URL('../src/lib/cron-auth-core.ts', import.meta.url).href
 );
-const { getUsStockMarketSession, isUsStockMarketOpen } = await import(
+const { getUsStockMarketSession, isUsStockMarketOpen, getNextUsStockMarketOpen } = await import(
   new URL('../src/lib/us-stock-market-core.ts', import.meta.url).href
 );
 const { checkPredictionContractRequirement, getRiskTagFromDrawdown } =
@@ -521,6 +521,17 @@ await runTest('getUsStockMarketSession marks the post-thanksgiving early close w
   assert.equal(session.isEarlyClose, true);
   assert.equal(session.minutesUntilClose, 60);
   assert.equal(isUsStockMarketOpen(new Date('2026-11-27T18:30:00.000Z')), false);
+});
+
+await runTest('next open handles an active session, an early close, a holiday and daylight saving', () => {
+  for (const [start, expected] of [
+    ['2026-04-15T14:00:00Z', '2026-04-15T14:00:00Z'],
+    ['2026-11-27T18:00:00Z', '2026-11-30T14:30:00Z'],
+    ['2026-12-25T15:00:00Z', '2026-12-28T14:30:00Z'],
+    ['2026-03-06T21:05:00Z', '2026-03-09T13:30:00Z'],
+  ]) {
+    assert.equal(getNextUsStockMarketOpen(new Date(start))?.getTime(), Date.parse(expected));
+  }
 });
 
 await runTest('checkPredictionContractRequirement rejects prediction trades without outcome ids', () => {

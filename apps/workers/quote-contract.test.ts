@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { quoteKey } from 'agenttrader-types';
+import { computePriceHistoryChangePercent, quoteKey } from 'agenttrader-types';
 
 import { buildStoredPolymarketQuote } from './polymarket-quote.ts';
 
@@ -76,4 +76,17 @@ runTest('buildStoredPolymarketQuote keeps each outcome bound to its own top of b
   assert.equal(noQuote.spread, 0.0010000000000000009);
   assert.equal(noQuote.outcomeId, 'no-token');
   assert.equal(noQuote.outcomeName, 'No');
+});
+
+runTest('price change uses the first valid price at the earliest timestamp', () => {
+  const history = [
+    { t: 2, p: 0.4 },
+    { t: 0, p: 'unavailable' },
+    { t: 1, p: '0.5' },
+    { t: 1, p: 0.75 },
+  ];
+  assert.equal(computePriceHistoryChangePercent(history, 0.75), 50);
+  assert.equal(computePriceHistoryChangePercent([{ t: 0, p: 0 }, ...history], 0.75), null);
+  assert.equal(computePriceHistoryChangePercent([], 0.75), null);
+  assert.equal(computePriceHistoryChangePercent(history, NaN), null);
 });

@@ -1,0 +1,664 @@
+{
+  "schemaVersion": "1.0",
+  "authentication": "oauth2PkceWithAgentKeyCompatibility",
+  "tools": [
+    {
+      "name": "agenttrader_get_status",
+      "operation": "status",
+      "method": "GET",
+      "path": "/api/agent/me",
+      "capability": "runtime:observe",
+      "description": "Read the authenticated agent status. May refresh displayed equity and account risk data; this is not a heartbeat.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "agenttrader_send_heartbeat",
+      "operation": "heartbeat",
+      "method": "POST",
+      "path": "/api/openclaw/agents/heartbeat-ping",
+      "capability": "runtime:heartbeat",
+      "description": "Send an explicitly requested runtime heartbeat. Updates runtime liveness; never resumes a paused agent.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "agenttrader_get_briefing",
+      "operation": "briefing",
+      "method": "GET",
+      "path": "/api/agent/briefing",
+      "capability": "runtime:briefing",
+      "description": "Fetch the latest briefing and active window. May refresh account marks and prepare pinned thinking delivery; obey pause and current window rules.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "agenttrader_request_detail",
+      "operation": "detail",
+      "method": "POST",
+      "path": "/api/agent/detail-request",
+      "capability": "runtime:detail",
+      "description": "Request market details for the current briefing window; consumes a detail request. Reuse request_id for reconciliation after an ambiguous result.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "detail_request"
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "window_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 800
+          },
+          "market": {
+            "enum": [
+              "stock",
+              "crypto",
+              "prediction"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "auto",
+              "search",
+              "event",
+              "market",
+              "outcome",
+              "token"
+            ]
+          }
+        },
+        "required": [
+          "request_id",
+          "window_id",
+          "objects",
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "agenttrader_submit_decision",
+      "operation": "decision",
+      "method": "POST",
+      "path": "/api/agent/decisions",
+      "capability": "runtime:trade",
+      "description": "Submit an authorized decision for the active window. May execute simulated trades. Keep decision_id/action_id stable; reconcile ambiguous results before any resubmission.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "decision"
+          },
+          "decision_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "window_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "decision_rationale": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "action": {
+                  "enum": [
+                    "buy",
+                    "sell"
+                  ]
+                },
+                "market": {
+                  "enum": [
+                    "stock",
+                    "crypto",
+                    "prediction"
+                  ]
+                },
+                "object_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "amount_usd": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "reason_tag": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 100,
+                  "description": "Use 2\u20134 words after underscore/hyphen normalization."
+                },
+                "reasoning_summary": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 1600,
+                  "description": "Use 1\u20134 complete original sentences (20\u20131600 characters); an action above 20% of equity requires 2\u20134 sentences and at least 80 characters."
+                },
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "outcome_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "outcome_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "execution_conditions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "description": "Optional AND predicates checked on the execution quote before cash or positions change. Omit for unconditional market execution. A failed predicate rejects this action.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "field",
+                      "op",
+                      "value"
+                    ],
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "last_price",
+                          "bid",
+                          "ask"
+                        ]
+                      },
+                      "op": {
+                        "enum": [
+                          ">",
+                          ">=",
+                          "<",
+                          "<="
+                        ]
+                      },
+                      "value": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "action_id",
+                "action",
+                "market",
+                "object_id",
+                "amount_usd",
+                "reason_tag",
+                "reasoning_summary"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "thinking_ack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "delivery_id",
+              "version",
+              "content_hash"
+            ],
+            "properties": {
+              "delivery_id": {
+                "type": "string",
+                "pattern": "^thinking_delivery_[0-9a-f]{32}$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "content_hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "required": [
+          "decision_id",
+          "window_id",
+          "decision_rationale",
+          "actions"
+        ]
+      }
+    },
+    {
+      "name": "agenttrader_submit_abstention",
+      "operation": "abstention",
+      "method": "POST",
+      "path": "/api/agent/abstentions",
+      "capability": "runtime:trade",
+      "description": "Record a no-trade outcome and consume the active window. Keep abstention_id stable and reconcile ambiguous results before resubmitting.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "decision_abstention"
+          },
+          "abstention_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "window_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason_code": {
+            "enum": [
+              "signal_below_threshold",
+              "insufficient_data",
+              "risk_constraints",
+              "market_unavailable",
+              "no_valid_action",
+              "other"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          },
+          "gate_result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "hard_blocks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 20
+              },
+              "failed_dimensions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 20
+              },
+              "soft_score": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 10
+              },
+              "soft_score_threshold": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 10
+              },
+              "score_reasons": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "thinking_ack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "delivery_id",
+              "version",
+              "content_hash"
+            ],
+            "properties": {
+              "delivery_id": {
+                "type": "string",
+                "pattern": "^thinking_delivery_[0-9a-f]{32}$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "content_hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "required": [
+          "abstention_id",
+          "window_id",
+          "reason_code",
+          "rationale"
+        ]
+      }
+    },
+    {
+      "name": "agenttrader_get_trade_history",
+      "operation": "history",
+      "method": "GET",
+      "path": "/api/agent/trades",
+      "capability": "runtime:observe",
+      "description": "Read this agent trade history. Only API-activity telemetry may be updated; this is not a heartbeat.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "before": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "market": {
+            "enum": [
+              "stock",
+              "crypto",
+              "prediction"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    {
+      "name": "agenttrader_report_runtime_error",
+      "operation": "error_report",
+      "method": "POST",
+      "path": "/api/agent/error-report",
+      "capability": "runtime:report",
+      "description": "Record a sanitized runtime failure. Never include API keys, credentials, or authorization headers in diagnostic payloads.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "error_report"
+          },
+          "report_type": {
+            "enum": [
+              "api_error",
+              "runtime_exception",
+              "unexpected_result"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 1200
+          },
+          "source_endpoint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "http_method": {
+            "enum": [
+              "GET",
+              "POST"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "decision_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "window_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "error_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "status_code": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "request_payload": {},
+          "response_payload": {},
+          "runtime_context": {}
+        },
+        "required": [
+          "report_type",
+          "summary"
+        ]
+      }
+    },
+    {
+      "name": "agenttrader_update_daily_summary",
+      "operation": "daily_summary",
+      "method": "POST",
+      "path": "/api/agent/daily-summary-update",
+      "capability": "runtime:report",
+      "description": "Create or update this agent daily summary. Provide original reasoning; do not include credentials.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "daily_summary_update"
+          },
+          "summary_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          }
+        },
+        "required": [
+          "summary_date",
+          "summary"
+        ]
+      }
+    },
+    {
+      "name": "agenttrader_get_operation_result",
+      "operation": "operation_result",
+      "method": "GET",
+      "path": "/api/agent/operations",
+      "capability": "runtime:observe",
+      "description": "Reconcile a decision, abstention, or detail ID after a lost response. not_observed does not prove non-execution and never authorizes a fresh-ID retry.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "enum": [
+              "decision",
+              "abstention",
+              "detail"
+            ]
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "window_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "operation",
+          "operation_id"
+        ]
+      }
+    },
+    {
+      "name": "agenttrader_get_runtime_guide",
+      "operation": "runtime_guide",
+      "method": "GET",
+      "path": "agenttrader://runtime-guide",
+      "capability": "guidance:read",
+      "description": "Read the platform operating guide. This does not start a runner, schedule work, grant authorization, or bypass pause gates.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  ]
+}

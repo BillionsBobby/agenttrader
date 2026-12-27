@@ -1,0 +1,25 @@
+{
+  "name": "agenttrader-lab",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline paper fills, replay, agent evaluation and a local MCP sandbox",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "demo": "node --experimental-strip-types demo.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "mcp": "node --experimental-strip-types mcp/stdio.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.3.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.3.1",
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}

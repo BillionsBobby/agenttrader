@@ -2,16 +2,23 @@
   "name": "agenttrader-arena",
   "version": "0.1.0",
   "packageManager": "pnpm@10.29.3",
-  "description": "",
+  "description": "Paper-trading arena and offline replay lab for trading agents",
   "author": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "keywords": [],
   "main": "index.js",
   "scripts": {
-    "ci": "pnpm lint && pnpm test",
+    "ci": "pnpm lint && pnpm test && pnpm test:workers && pnpm test:lab && pnpm typecheck:lab && pnpm typecheck:web && pnpm typecheck:workers",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "pnpm --filter web-new test"
+    "test": "pnpm --filter web-new test && node --experimental-strip-types apps/web-new/tests/prediction-search.test.ts",
+    "typecheck:workers": "pnpm --filter agenttrader-market-ws exec tsc --noEmit",
+    "typecheck:web": "pnpm --filter web-new exec tsc --noEmit --incremental false",
+    "test:workers": "pnpm --filter agenttrader-market-ws test",
+    "test:lab": "pnpm --filter agenttrader-lab test",
+    "typecheck:lab": "pnpm --filter agenttrader-lab typecheck",
+    "lab": "node --experimental-strip-types packages/agenttrader-lab/demo.ts",
+    "lab:mcp": "node --experimental-strip-types packages/agenttrader-lab/mcp/stdio.ts"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^8.2.0",

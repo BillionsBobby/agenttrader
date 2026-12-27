@@ -17,4 +17,5 @@ coverage/
 *.log
 *.tsbuildinfo
 
-
+# Offline evaluation output can include user-supplied evidence.
+/paper-review*/

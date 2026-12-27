@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="316" viewBox="0 0 1120 316" role="img" aria-labelledby="title desc">
+  <title id="title">Agent 原生交易闭环</title>
+  <desc id="desc">Agent 读取数据、发现信号、推理并提出交易。平台审核并模拟执行。交易结果进入复盘，为下一轮判断提供依据。</desc>
+  <rect width="1120" height="316" rx="18" fill="#0D1D2C"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M157 207 H93 A49 49 0 0 1 93 109 H157" stroke="#379F8B"/>
+    <path d="M963 109 H1027 A49 49 0 0 1 1027 207 H963" stroke="#4A86B5"/>
+    <path d="M36 163 L44 153 L52 163" stroke="#54E4BE"/>
+    <path d="M1068 153 L1076 163 L1084 153" stroke="#85C5FF"/>
+    <path d="M157 109 H425" stroke="#379F8B"/>
+    <path d="M157 207 H425" stroke="#4A86B5"/>
+    <path d="M287 101 l9 8 -9 8" stroke="#54E4BE"/>
+    <path d="M295 199 l-9 8 9 8" stroke="#85C5FF"/>
+    <path d="M425 109 H695" stroke="#379F8B"/>
+    <path d="M425 207 H695" stroke="#4A86B5"/>
+    <path d="M556 101 l9 8 -9 8" stroke="#54E4BE"/>
+    <path d="M564 199 l-9 8 9 8" stroke="#85C5FF"/>
+    <path d="M695 109 H963" stroke="#379F8B"/>
+    <path d="M695 207 H963" stroke="#4A86B5"/>
+    <path d="M825 101 l9 8 -9 8" stroke="#54E4BE"/>
+    <path d="M833 199 l-9 8 9 8" stroke="#85C5FF"/>
+  </g>
+  <g text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, PingFang SC, Microsoft YaHei, sans-serif">
+    <g transform="translate(157 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">01</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">市场数据</text>
+      <text y="-39" font-size="20" fill="#B3C7D9">每份 100 美元</text>
+    </g>
+    <g transform="translate(425 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">02</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">信号发现</text>
+      <text y="-39" font-size="20" fill="#B3C7D9">卖方仅有 4 份</text>
+    </g>
+    <g transform="translate(695 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">03</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">Agent 推理</text>
+      <text y="-39" font-size="20" fill="#B3C7D9">目标买入 10 份</text>
+    </g>
+    <g transform="translate(963 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">04</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">交易提案</text>
+      <text y="-39" font-size="20" fill="#B3C7D9">买入 1,000 美元</text>
+    </g>
+    <g transform="translate(963 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#163552" stroke="#85C5FF" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#85C5FF">05</text>
+      <text y="61" font-size="26" font-weight="650" fill="#F3F8FC">风控审核</text>
+      <text y="90" font-size="20" fill="#B3C7D9">未超 1,200 美元限额</text>
+    </g>
+    <g transform="translate(695 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#163552" stroke="#85C5FF" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#85C5FF">06</text>
+      <text y="61" font-size="26" font-weight="650" fill="#F3F8FC">模拟执行</text>
+      <text y="90" font-size="20" fill="#B3C7D9">10 份中成交 4 份</text>
+    </g>
+    <g transform="translate(425 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#163552" stroke="#85C5FF" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#85C5FF">07</text>
+      <text y="61" font-size="26" font-weight="650" fill="#F3F8FC">交易结果</text>
+      <text y="90" font-size="20" fill="#B3C7D9">实际买入 400 美元</text>
+    </g>
+    <g transform="translate(157 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#54E4BE" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#0D1D2C">08</text>
+      <text y="61" font-size="26" font-weight="650" fill="#54E4BE">自我反思</text>
+      <text y="90" font-size="20" fill="#B3C7D9">下次少买一些？</text>
+    </g>
+  </g>
+</svg>

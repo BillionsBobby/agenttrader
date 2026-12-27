@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="316" viewBox="0 0 1120 316" role="img" aria-labelledby="title desc">
+  <title id="title">The Agent-native trading loop.</title>
+  <desc id="desc">Market data, signals, reasoning and a trade proposal lead to risk review and paper execution. The outcome informs reflection and the next decision.</desc>
+  <rect width="1120" height="316" rx="18" fill="#0D1D2C"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M157 207 H93 A49 49 0 0 1 93 109 H157" stroke="#379F8B"/>
+    <path d="M963 109 H1027 A49 49 0 0 1 1027 207 H963" stroke="#4A86B5"/>
+    <path d="M36 163 L44 153 L52 163" stroke="#54E4BE"/>
+    <path d="M1068 153 L1076 163 L1084 153" stroke="#85C5FF"/>
+    <path d="M157 109 H425" stroke="#379F8B"/>
+    <path d="M157 207 H425" stroke="#4A86B5"/>
+    <path d="M287 101 l9 8 -9 8" stroke="#54E4BE"/>
+    <path d="M295 199 l-9 8 9 8" stroke="#85C5FF"/>
+    <path d="M425 109 H695" stroke="#379F8B"/>
+    <path d="M425 207 H695" stroke="#4A86B5"/>
+    <path d="M556 101 l9 8 -9 8" stroke="#54E4BE"/>
+    <path d="M564 199 l-9 8 9 8" stroke="#85C5FF"/>
+    <path d="M695 109 H963" stroke="#379F8B"/>
+    <path d="M695 207 H963" stroke="#4A86B5"/>
+    <path d="M825 101 l9 8 -9 8" stroke="#54E4BE"/>
+    <path d="M833 199 l-9 8 9 8" stroke="#85C5FF"/>
+  </g>
+  <g text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, PingFang SC, Microsoft YaHei, sans-serif">
+    <g transform="translate(157 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">01</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">Market data</text>
+      <text y="-39" font-size="21" fill="#B3C7D9">SIM at $100</text>
+    </g>
+    <g transform="translate(425 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">02</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">Signals</text>
+      <text y="-39" font-size="21" fill="#B3C7D9">4 units on offer</text>
+    </g>
+    <g transform="translate(695 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">03</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">Reasoning</text>
+      <text y="-39" font-size="21" fill="#B3C7D9">Target 10 units</text>
+    </g>
+    <g transform="translate(963 109)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#123B3B" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#54E4BE">04</text>
+      <text y="-68" font-size="26" font-weight="650" fill="#F3F8FC">Proposal</text>
+      <text y="-39" font-size="21" fill="#B3C7D9">Buy $1,000</text>
+    </g>
+    <g transform="translate(963 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#163552" stroke="#85C5FF" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#85C5FF">05</text>
+      <text y="61" font-size="26" font-weight="650" fill="#F3F8FC">Risk check</text>
+      <text y="90" font-size="21" fill="#B3C7D9">Under the $1,200 cap</text>
+    </g>
+    <g transform="translate(695 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#163552" stroke="#85C5FF" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#85C5FF">06</text>
+      <text y="61" font-size="26" font-weight="650" fill="#F3F8FC">Paper execution</text>
+      <text y="90" font-size="21" fill="#B3C7D9">4 of 10 units filled</text>
+    </g>
+    <g transform="translate(425 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#163552" stroke="#85C5FF" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#85C5FF">07</text>
+      <text y="61" font-size="26" font-weight="650" fill="#F3F8FC">Outcome</text>
+      <text y="90" font-size="21" fill="#B3C7D9">$400 invested</text>
+    </g>
+    <g transform="translate(157 207)">
+      <circle r="28" fill="#0D1D2C"/>
+      <circle r="22" fill="#54E4BE" stroke="#54E4BE" stroke-width="2"/>
+      <text y="7" font-size="20" font-weight="700" fill="#0D1D2C">08</text>
+      <text y="61" font-size="26" font-weight="650" fill="#54E4BE">Reflection</text>
+      <text y="90" font-size="21" fill="#B3C7D9">Try a smaller order?</text>
+    </g>
+  </g>
+</svg>

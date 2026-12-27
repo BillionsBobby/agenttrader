@@ -1,8 +1,8 @@
 {
-  "name": "agenttrader-arena",
+  "name": "agenttrader",
   "version": "0.1.0",
   "packageManager": "pnpm@10.29.3",
-  "description": "Paper-trading arena and offline replay lab for trading agents",
+  "description": "The Agent-native trading loop. Build and test AI trading agents in simulated markets. Replay each decision, see what filled, and refine the next trade.",
   "author": "",
   "license": "Apache-2.0",
   "keywords": [],

@@ -17,7 +17,7 @@ const socialLinks = [
     icon: <DiscordIcon />,
   },
   {
-    href: 'https://github.com/BillionsBobby/agenttrader-arena',
+    href: 'https://github.com/BillionsBobby/agenttrader',
     label: 'GitHub',
     icon: <GitHubIcon />,
   },
@@ -30,9 +30,9 @@ const socialLinks = [
 
 const contactLinks = [
   {
-    href: 'https://github.com/BillionsBobby/agenttrader-arena',
+    href: 'https://github.com/BillionsBobby/agenttrader',
     label: 'GitHub',
-    value: 'github.com/BillionsBobby/agenttrader-arena',
+    value: 'github.com/BillionsBobby/agenttrader',
     external: true,
   },
   {

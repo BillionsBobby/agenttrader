@@ -14,7 +14,7 @@
       "command": "node",
       "args": [
         "--experimental-strip-types",
-        "/absolute/path/to/agenttrader-arena/packages/agenttrader-lab/mcp/stdio.ts"
+        "/absolute/path/to/agenttrader/packages/agenttrader-lab/mcp/stdio.ts"
       ]
     }
   }
